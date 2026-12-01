@@ -8,7 +8,8 @@ import { createSoundtrack } from './soundtrack'
 import { arms, RING_RADII_KPC } from './spiral-map'
 import { systems, type System } from './systems'
 import { formatEpoch, formatLightYears, formatTime } from './timeline'
-import { chapters, TOUR_DURATION } from './tour'
+import { chapters, skipTarget, TOUR_DURATION, tourPosition } from './tour'
+import { createTourPanel } from './tour-panel'
 import { defaultViewSettings, type ViewSettings } from './view-settings'
 import type { createSimulator, Telemetry } from './simulator'
 
@@ -44,10 +45,6 @@ type Panel = keyof typeof panels
 const freeMode = element<HTMLButtonElement>('free-mode')
 const tourMode = element<HTMLButtonElement>('tour-mode')
 const tourPanel = element('tour-panel')
-const tourCaption = element('tour-caption')
-const tourNote = element('tour-note')
-const tourStep = element('tour-step')
-const tourProgress = element('tour-progress')
 const playback = element<HTMLButtonElement>('playback')
 const rate = element<HTMLInputElement>('rate')
 const trail = element<HTMLInputElement>('trail')
@@ -70,7 +67,7 @@ const soundtrack = createSoundtrack({
 let paused = reducedMotion.matches
 let touring = false
 let tourTime = 0
-let chapter = 0
+let chapter = -1
 let wholeSeconds = -1
 let active = -1
 let showLabels = true
@@ -223,32 +220,61 @@ function applyViewSettings() {
   simulator?.setViewSettings(viewSettings)
 }
 
-function stopTour() {
-  touring = false
-  tourPanel.hidden = true
-  freeMode.setAttribute('aria-pressed', 'true')
-  tourMode.setAttribute('aria-pressed', 'false')
+const tour = createTourPanel(tourPanel, {
+  onSkip: skipTour,
+  onReplay: startTour,
+  onExit: stopTour,
+})
+
+function setTourMode(on: boolean) {
+  touring = on
+  freeMode.setAttribute('aria-pressed', String(!on))
+  tourMode.setAttribute('aria-pressed', String(on))
 }
 
-function showChapter(index: number) {
-  const next = chapters[index]
-  chapter = index
-  tourCaption.textContent = next.title
-  tourNote.textContent = next.note
-  tourStep.textContent = `${index + 1} / ${chapters.length}`
-  if (active !== next.system || northView.classList.contains('is-current')) showView(next.system)
+function stopTour() {
+  setTourMode(false)
+  chapter = -1
+  tour.hide()
+}
+
+/** A pause holds the tour. With reduced motion the scene starts paused, and the tour still steps through its views. */
+const tourHeld = () => paused && !reducedMotion.matches
+
+/** Moves the tour to a time: flies to that time's chapter if it changed, and updates the clock and countdown. */
+function seekTour(time: number) {
+  tourTime = time
+  const position = tourPosition(time)
+  if (position.index !== chapter) {
+    chapter = position.index
+    const next = chapters[chapter]
+    if (active !== next.system || northView.classList.contains('is-current')) showView(next.system)
+  }
+  tour.show(time, position, tourHeld())
 }
 
 function startTour() {
   if (touring || !simulator) return
-  touring = true
+  setTourMode(true)
+  chapter = -1
+  // Rewind first: resuming from a pause redraws the tour at its current time.
   tourTime = 0
-  tourProgress.style.transform = 'scaleX(0)'
-  tourPanel.hidden = false
-  freeMode.setAttribute('aria-pressed', 'false')
-  tourMode.setAttribute('aria-pressed', 'true')
-  if (paused && !reducedMotion.matches) setPaused(false)
-  showChapter(0)
+  if (tourHeld()) setPaused(false)
+  seekTour(0)
+}
+
+/** The tour ran to its end: the camera stays on the closing view and the panel offers a replay. */
+function finishTour() {
+  setTourMode(false)
+  chapter = -1
+  tour.finish()
+}
+
+function skipTour(direction: 1 | -1) {
+  if (!touring) return
+  const time = skipTarget(tourTime, direction)
+  if (time >= TOUR_DURATION) finishTour()
+  else seekTour(time)
 }
 
 function selectManually(index: number) {
@@ -265,14 +291,10 @@ function displayTime(time: number) {
 
 function onFrame(time: number, delta: number) {
   if (Math.floor(time) !== wholeSeconds) displayTime(time)
-  // A pause holds the tour too. With reduced motion the scene starts paused, and the tour still steps through its views.
-  if (touring && !aboutDialog.open && (!paused || reducedMotion.matches)) {
-    tourTime = (tourTime + delta) % TOUR_DURATION
-    const upcoming = chapters.findIndex(next => next.time > tourTime)
-    const index = upcoming < 0 ? chapters.length - 1 : upcoming - 1
-    if (index !== chapter) showChapter(index)
-    tourProgress.style.transform = `scaleX(${tourTime / TOUR_DURATION})`
-  }
+  if (!touring || aboutDialog.open || tourHeld()) return
+  const next = tourTime + delta
+  if (next >= TOUR_DURATION) finishTour()
+  else seekTour(next)
 }
 
 function setPaused(value: boolean) {
@@ -282,6 +304,7 @@ function setPaused(value: boolean) {
   playback.innerHTML = `<span>${icon(paused ? 'play' : 'pause')}</span><span>${paused ? 'Resume simulation' : 'Pause simulation'}</span>`
   playback.title = paused ? 'Resume simulation (Space)' : 'Pause simulation (Space)'
   if (simulator) setStatus(paused ? 'paused' : 'live', paused ? 'Simulation paused' : 'Simulation live')
+  if (touring) seekTour(tourTime)
 }
 
 function setRange(input: HTMLInputElement, output: string, unit: string) {
@@ -437,6 +460,8 @@ const shortcuts: Record<string, () => void> = {
   l: toggleLabels,
   m: () => setMusic(soundtrack.muted),
   t: () => (touring ? stopTour() : startTour()),
+  arrowright: () => skipTour(1),
+  arrowleft: () => skipTour(-1),
   ...Object.fromEntries(systems.flatMap((system, index) =>
     system.neighbor ? [] : [[String(index + 1), () => selectManually(index)]])),
 }
@@ -462,8 +487,11 @@ document.addEventListener('keydown', (event) => {
     setPaused(!paused)
     return
   }
-  const action = shortcuts[event.key.toLowerCase()]
+  const key = event.key.toLowerCase()
+  const action = shortcuts[key]
   if (!action) return
+  // The arrow keys step through the tour, unless a slider has them or no tour is running.
+  if (key.startsWith('arrow') && (!touring || target?.closest('input'))) return
   event.preventDefault()
   action()
 })
@@ -487,7 +515,7 @@ async function initialize() {
         element('view-controls'), northView],
       onFps: fps => { element('fps-value').textContent = String(fps) },
       onTelemetry: showTelemetry,
-      onFrame, onTakeover: stopTour,
+      onFrame,
       onFirstRender() {
         stage.classList.add('is-live')
         element('fps-counter').hidden = false

@@ -44,7 +44,6 @@ interface SimulatorOptions {
   onFrame: (time: number, delta: number) => void
   onFps: (fps: number) => void
   onTelemetry: (telemetry: Telemetry) => void
-  onTakeover: () => void
   onContextLost: () => void
   onFirstRender: () => void
   /** The camera has finished flying to a system, or the viewer took over before it arrived. */
@@ -552,7 +551,6 @@ export function createSimulator(options: SimulatorOptions) {
         lead.direction.normalize()
       }
     }
-    options.onTakeover()
   })
   controls.addEventListener('end', () => {
     interacting = false

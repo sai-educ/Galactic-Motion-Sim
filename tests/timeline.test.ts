@@ -104,14 +104,14 @@ describe('guided tour', () => {
     }
   })
 
-  test('zooms back out to the Galaxy between systems, long enough for the music to fade', () => {
+  test('zooms back out to the Galaxy after every stop, long enough for the music to ease out', () => {
     chapters.forEach((chapter, index) => {
       if (chapter.system < 0) {
-        expect(length(index)).toBeGreaterThanOrEqual(6)
+        // The opening view is shorter: it only holds a moment before the first zoom.
+        if (index > 0) expect(length(index)).toBeGreaterThanOrEqual(6)
         return
       }
-      const next = chapters[(index + 1) % chapters.length]
-      expect(next.system).toBe(-1)
+      expect(chapters[index + 1]?.system).toBe(-1)
     })
     expect(chapters[0].system).toBe(-1)
   })

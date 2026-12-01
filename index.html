@@ -60,7 +60,17 @@
         <div class="tour-panel" id="tour-panel" hidden>
           <div class="tour-caption"><span data-icon="route"></span><span id="tour-caption">Guided tour</span><span id="tour-step"></span></div>
           <p class="tour-note" id="tour-note" aria-live="polite"></p>
-          <div class="tour-track" aria-hidden="true"><span id="tour-progress"></span></div>
+          <div class="tour-track" aria-hidden="true"><span id="tour-progress"></span><span class="tour-marks" id="tour-marks"></span></div>
+          <div class="tour-footer">
+            <span class="tour-clock" aria-hidden="true"><span id="tour-elapsed">00:00</span><span class="tour-total"> / <span id="tour-total">00:00</span></span></span>
+            <span class="tour-next" id="tour-next"></span>
+            <div class="tour-buttons">
+              <button class="tour-button" id="tour-previous" type="button" title="Previous stop (←)" aria-label="Previous stop"><span data-icon="arrow"></span></button>
+              <button class="tour-button" id="tour-forward" type="button" title="Next stop (→)" aria-label="Next stop"><span data-icon="arrow"></span></button>
+              <button class="tour-button" id="tour-replay" type="button" title="Replay the tour" hidden><span data-icon="reset"></span>Replay</button>
+              <button class="tour-button" id="tour-exit" type="button" title="End the tour (T)" aria-label="End the tour"><span data-icon="close"></span></button>
+            </div>
+          </div>
         </div>
 
         <div class="stage-tools">
@@ -176,7 +186,8 @@
       <div class="keyboard-help">
         <span><kbd>Space</kbd> Pause or play</span><span><kbd>1</kbd>–<kbd>4</kbd> Follow a system</span>
         <span><kbd>G</kbd> Galaxy overview</span><span><kbd>N</kbd> North view</span>
-        <span><kbd>T</kbd> Guided tour</span><span><kbd>L</kbd> Labels</span>
+        <span><kbd>T</kbd> Guided tour</span><span><kbd>←</kbd> <kbd>→</kbd> Tour stops</span>
+        <span><kbd>L</kbd> Labels</span>
       </div>
       <hr class="about-divider" />
       <p>This simulation was made by <strong>Sai Gattupalli, PhD</strong> with Opus 5.5, using the iterative prompting techniques described in <cite>Prompting the Universe</cite>. <a href="https://doi.org/10.7275/bddm-yf93">DOI 10.7275/bddm-yf93</a></p>

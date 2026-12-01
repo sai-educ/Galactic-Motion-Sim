@@ -36,3 +36,9 @@ export function formatTime(time: number, tenths = false) {
   const seconds = String(Math.floor(ticks / 10) % 60).padStart(2, '0')
   return `${sign}${minutes}:${seconds}${tenths ? `.${ticks % 10}` : ''}`
 }
+
+/** Seconds left before something happens, as m:ss, rounded up so it reads 0:01 until the moment arrives. */
+export function formatCountdown(seconds: number) {
+  const whole = Math.max(0, Math.ceil(seconds - 1e-6))
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}

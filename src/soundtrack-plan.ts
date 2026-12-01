@@ -10,11 +10,10 @@ export type MusicEvent =
 
 /**
  * - `zoom`: play a swell while the camera flies in from outside the systems.
- * - `theme`: the camera arrived from outside; let the swell ring out and bring in the system's theme.
- * - `crossfade`: the camera arrived from another system; ease the old theme out and the new one in.
- * - `fade-out`: the view left the systems; ease every sound out.
+ * - `theme`: the camera arrived; ease out whatever is sounding, then ease in the system's theme.
+ * - `fade-out`: the view left the systems; ease the music out.
  */
-export type MusicAction = 'zoom' | 'theme' | 'crossfade' | 'fade-out'
+export type MusicAction = 'zoom' | 'theme' | 'fade-out'
 
 /** A gain change that eases from one level to another, in AudioContext seconds. */
 export interface Fade {
@@ -53,7 +52,7 @@ export function reduceMusic(state: MusicState, event: MusicEvent): { state: Musi
   if (event.system !== state.pending) return { state, actions: [] }
   const next = { playing: event.system, pending: -1 }
   if (state.playing === event.system) return { state: next, actions: [] }
-  return { state: next, actions: [state.playing < 0 ? 'theme' : 'crossfade'] }
+  return { state: next, actions: ['theme'] }
 }
 
 function select(state: MusicState, system: number): { state: MusicState, actions: MusicAction[] } {

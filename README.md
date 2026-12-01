@@ -71,11 +71,11 @@ Open [http://localhost:5173](http://localhost:5173), or follow the address Vite 
 
 - **Systems** lists the four featured systems. Select a card, a projected marker, or press **1**–**4** to track one. The **Neighboring stars** switch swaps the list for seven quieter stars in three groups: fellow travelers, stars passing through, and close calls. Hover a name for its story and select it to follow the star. Drag to orbit the camera and scroll or pinch to zoom. Zooming in closes on the star itself, and planets grow into shaded globes.
 - **Cinematic camera.** While a system is tracked and the camera is left alone, it eases slowly through a sequence of shots: from above, along the disk, from below, close in and wide. Dragging or zooming takes over at once, and the shots resume after about nine seconds. Moving between two systems pulls the camera back and swoops in again. With reduced motion enabled, the camera stays still.
-- **Music** or **M** turns the soundtrack on or off, and the choice is remembered. Flying in from the Galaxy to a system plays one of two swells, never the same one twice in a row, then eases into that system’s theme, which loops without a gap. Choosing another system keeps the current theme playing during the flight, then crossfades to the new one without a swell. Leaving the systems fades the music out.
+- **Music** or **M** turns the soundtrack on or off, and the choice is remembered. Only one track ever plays at a time: whatever is sounding eases out to silence before the next one eases in, so two pieces never play over each other. Flying in from the Galaxy to a system plays one of two swells, never the same one twice in a row, then eases into that system’s theme. A theme eases out over its last few seconds and back in as it starts over. Choosing another system keeps the current theme playing during the flight, then eases it out and the new one in, without a swell. Leaving the systems eases the music out.
 - The **data card** beside a tracked system lists a few facts and four live figures: distance from the Galactic Center, height above the disk, speed around the Galaxy, and distance from the Sun.
 - **Galaxy overview** or **G** returns to the oblique view. **North view** or **N** looks down onto the disk from galactic north, where clockwise rotation is apparent.
 - **Labels** or **L** toggles projected names for systems, bodies, the galactic map, and the two neighboring galaxies. Separate arm and neighbor-galaxy label switches appear in **Settings**. Labels move aside or disappear when they would overlap each other or the interface panels.
-- **Guided tour** or **T** starts at the Galaxy overview, then flies into each featured system in turn with its swell and theme, and last into Arcturus, stays about 30 seconds while the cinematic camera moves around it, and zooms back out to the Galaxy, with its music fading, before the next. Each stop has a short narration, and the tour loops every 202 seconds. Interacting with the scene or choosing a system manually returns the camera to free roam.
+- **Guided tour** or **T** opens on the Galaxy overview and, five seconds later, starts zooming into the stops one after the other: each featured system with its swell and theme, then Arcturus. It stays about 30 seconds at each while the cinematic camera moves around it, and zooms back out to the Galaxy, with its music easing out, before the next. Each stop has a short narration. The tour panel shows the elapsed and total time, which stop you are on, and a countdown to the next one, with tick marks for the stops along its progress bar. The arrow buttons, or **←** and **→**, jump to the previous or next stop, and **×** ends the tour. The tour runs for 3 minutes 21 seconds, then offers a replay. You can drag and zoom the camera during the tour without ending it. Choosing a system manually, Free roam, or Reset returns the camera to free roam.
 - **Pause simulation** or **Space** eases the simulation clock to a stop and fades the music out, while leaving the camera available. Resuming eases the clock back up to speed and fades the music back in. Keyboard shortcuts yield to text fields, menus, and the About dialog. If reduced motion is enabled at startup, playback starts paused and camera transitions snap to their destinations.
 - **Reset simulation** rewinds the clock to today and returns to the overview framing, and the simulation keeps running. The time scale, trail length, and display settings stay as you set them. After clicking a control, **Space** still pauses and resumes; a control reached with the keyboard keeps its own Space action.
 
@@ -119,7 +119,7 @@ The FPS counter in the upper right reports measured animation frames per second,
 | WebP | Local, compressed galaxy portraits and the static preview |
 | OpenAI ImageGen | Created the illustrated fallback image during development. The galaxy portraits are the credited observations below. |
 | Suno | Generated the four system themes and the two zoom swells in [`public/audio/`](public/audio/) |
-| Web Audio API | Eased fades, gapless theme loops, and crossfades, through a pool of media elements unlocked by the first click or key press |
+| Web Audio API | Eased fades in and out, and soft theme loops, through a single media element unlocked by the first click or key press, so only one track can ever sound |
 | Vitest | Unit tests for the orbit integration, coordinate frames, orbital elements, timing, music cues, and camera shots |
 | Node.js and npm | Local development, package management, and production builds |
 | Vercel | Static hosting for the compiled Vite output |
@@ -235,19 +235,19 @@ The simulation camera uses a perspective projection and damped orbit controls. D
 
 | Guided tour time | Camera target |
 | --- | --- |
-| 0–6 seconds | Milky Way overview |
-| 6–36 seconds | Solar System |
-| 36–44 seconds | Back out to the Galaxy |
-| 44–74 seconds | Alpha Centauri |
-| 74–82 seconds | Back out to the Galaxy |
-| 82–112 seconds | Sirius |
-| 112–120 seconds | Back out to the Galaxy |
-| 120–150 seconds | TRAPPIST-1 |
-| 150–158 seconds | Back out to the Galaxy |
-| 158–188 seconds | Arcturus |
-| 188–202 seconds | Return to the overview |
+| 0–5 seconds | Milky Way overview |
+| 5–35 seconds | Solar System |
+| 35–43 seconds | Back out to the Galaxy |
+| 43–73 seconds | Alpha Centauri |
+| 73–81 seconds | Back out to the Galaxy |
+| 81–111 seconds | Sirius |
+| 111–119 seconds | Back out to the Galaxy |
+| 119–149 seconds | TRAPPIST-1 |
+| 149–157 seconds | Back out to the Galaxy |
+| 157–187 seconds | Arcturus |
+| 187–201 seconds | Return to the overview |
 
-The tour runs on camera time. Changing simulation speed scales the orbits and trail clock while the tour keeps its camera pacing. Pausing the simulation holds the tour.
+The chapter times are laid end to end from each leg’s length in [`src/tour.ts`](src/tour.ts). The tour runs on camera time. Changing simulation speed scales the orbits and trail clock while the tour keeps its camera pacing. Pausing the simulation holds the tour and its countdown.
 
 ### Labels and render quality
 
@@ -285,11 +285,11 @@ The portraits are center-cropped, resized, and drawn as edge-blended billboards.
 | [`src/galaxy.ts`](src/galaxy.ts) | Disk stars, decorative stars, the disk’s diffuse light and dust, and distance rings |
 | [`src/sky-catalog.ts`](src/sky-catalog.ts) | The two neighboring galaxies and their directions in scene coordinates |
 | [`src/deep-sky.ts`](src/deep-sky.ts) | Galaxy portrait billboards |
-| [`src/tour.ts`](src/tour.ts) | Guided tour chapters and narration |
+| [`src/tour.ts`](src/tour.ts), [`src/tour-panel.ts`](src/tour-panel.ts) | Guided tour chapters, narration, the countdown and skip rules, and the tour panel |
 | [`src/clock.ts`](src/clock.ts), [`src/timeline.ts`](src/timeline.ts) | The simulation clock, and time and distance formatting |
 | [`src/callouts.ts`](src/callouts.ts), [`src/icons.ts`](src/icons.ts), [`src/style.css`](src/style.css) | Projected label layout, interface icons, and responsive styling |
 | [`src/view-settings.ts`](src/view-settings.ts) | Display settings and their defaults |
-| [`src/soundtrack.ts`](src/soundtrack.ts), [`src/soundtrack-plan.ts`](src/soundtrack-plan.ts), [`public/audio/`](public/audio/) | The music player, the rules for when each sound plays, and the MP3 themes and swells |
+| [`src/soundtrack.ts`](src/soundtrack.ts), [`src/soundtrack-plan.ts`](src/soundtrack-plan.ts), [`src/music-deck.ts`](src/music-deck.ts), [`public/audio/`](public/audio/) | The music player, the rules for when each sound plays, the one-track-at-a-time sequencing, and the MP3 themes and swells |
 | [`src/cinematic.ts`](src/cinematic.ts) | The shot sequence and easing for the idle cinematic camera |
 | [`public/sky/`](public/sky/) and [`public/galaxy.webp`](public/galaxy.webp) | Local derived WebP galaxy portraits and the illustrated fallback view |
 | [`tests/`](tests/) | Unit tests: frame rotations, space velocities from catalog astrometry, orbit integration against the measured velocities, closest approaches against published flybys, binary positions against observation, Kepler’s laws, and formatting |

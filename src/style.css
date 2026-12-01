@@ -396,8 +396,49 @@ h1 {
 .tour-caption { display: flex; align-items: center; gap: 8px; color: #d2e8ec; }
 .tour-caption svg { color: var(--teal); font-size: 15px; }
 #tour-step { margin-left: auto; color: #9bb1c2; }
-.tour-track { height: 2px; margin-top: 11px; background: #29404a; }
-.tour-track span { display: block; width: 100%; height: 100%; background: var(--teal); transform-origin: left; }
+.tour-track { position: relative; height: 2px; margin-top: 11px; background: #29404a; }
+#tour-progress { display: block; width: 100%; height: 100%; background: var(--teal); transform-origin: left; }
+.tour-marks i {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 6px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #4d6672;
+}
+.tour-marks i.is-reached { background: var(--teal); }
+.tour-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  color: #9bb1c2;
+  font: 500 10.5px/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.tour-clock { flex: none; color: #d2e8ec; }
+.tour-total { color: #6f8496; }
+.tour-next { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tour-buttons { display: flex; flex: none; gap: 4px; margin-left: auto; }
+.tour-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid #2b3444;
+  border-radius: 6px;
+  background: #131926;
+  color: #a8b3c6;
+  font: inherit;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+.tour-button:hover { color: #e6eef8; border-color: #3d4a5e; background: #18202f; }
+.tour-button svg { width: 14px; height: 14px; }
+#tour-previous svg { transform: scaleX(-1); }
 .scene-notice { display: flex; gap: 9px; color: #d3dceb; font-size: 13px; }
 .scene-notice svg { margin-top: 2px; color: var(--teal); font-size: 17px; }
 
@@ -945,6 +986,8 @@ dialog p a { color: #b5e8e3; text-decoration: underline; text-underline-offset: 
   .card-key { display: none; }
   .system-card { grid-template-columns: 32px minmax(0, 1fr); }
   .tour-note { font-size: 11.5px; }
+  .tour-footer { flex-wrap: wrap; row-gap: 6px; }
+  .tour-next { order: 3; flex-basis: 100%; }
 }
 @media (any-pointer: coarse) {
   .card-key { display: none; }

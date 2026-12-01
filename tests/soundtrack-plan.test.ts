@@ -65,10 +65,10 @@ describe('reduceMusic', () => {
     expect(arrived.state).toEqual({ playing: 2, pending: -1 })
   })
 
-  test('keeps the current theme while flying to another system, then crossfades without a zoom', () => {
+  test('keeps the current theme while flying to another system, then switches themes without a zoom', () => {
     const result = play({ playing: 0, pending: -1 },
       { type: 'select', system: 3 }, { type: 'arrive', system: 3 })
-    expect(result.actions).toEqual(['crossfade'])
+    expect(result.actions).toEqual(['theme'])
     expect(result.state).toEqual({ playing: 3, pending: -1 })
   })
 
