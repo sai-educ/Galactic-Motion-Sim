@@ -106,3 +106,13 @@ export function skipTarget(time: number, direction: 1 | -1): number {
   const previous = reached.at(-2)
   return previous === undefined ? 0 : chapters[previous].time
 }
+
+/** A pause holds the tour, except with reduced motion: the scene then starts paused, and the tour still steps through its views. */
+export function isTourHeld(paused: boolean, reducedMotion: boolean): boolean {
+  return paused && !reducedMotion
+}
+
+/** The music rests while the simulation is paused, except during a tour that keeps running through the pause. */
+export function isMusicHeld(paused: boolean, touring: boolean, reducedMotion: boolean): boolean {
+  return paused && (!touring || isTourHeld(paused, reducedMotion))
+}

@@ -8,7 +8,7 @@ import { createSoundtrack } from './soundtrack'
 import { arms, RING_RADII_KPC } from './spiral-map'
 import { systems, type System } from './systems'
 import { formatEpoch, formatLightYears, formatTime } from './timeline'
-import { chapters, skipTarget, TOUR_DURATION, tourPosition } from './tour'
+import { chapters, isMusicHeld, isTourHeld, skipTarget, TOUR_DURATION, tourPosition } from './tour'
 import { createTourPanel } from './tour-panel'
 import { defaultViewSettings, type ViewSettings } from './view-settings'
 import type { createSimulator, Telemetry } from './simulator'
@@ -230,6 +230,12 @@ function setTourMode(on: boolean) {
   touring = on
   freeMode.setAttribute('aria-pressed', String(!on))
   tourMode.setAttribute('aria-pressed', String(on))
+  syncMusicPause()
+}
+
+/** Pausing eases the music out, but a tour that keeps running through the pause keeps its music too. */
+function syncMusicPause() {
+  soundtrack.setPaused(isMusicHeld(paused, touring, reducedMotion.matches))
 }
 
 function stopTour() {
@@ -238,8 +244,7 @@ function stopTour() {
   tour.hide()
 }
 
-/** A pause holds the tour. With reduced motion the scene starts paused, and the tour still steps through its views. */
-const tourHeld = () => paused && !reducedMotion.matches
+const tourHeld = () => isTourHeld(paused, reducedMotion.matches)
 
 /** Moves the tour to a time: flies to that time's chapter if it changed, and updates the clock and countdown. */
 function seekTour(time: number) {
@@ -300,7 +305,7 @@ function onFrame(time: number, delta: number) {
 function setPaused(value: boolean) {
   paused = value
   simulator?.setPaused(paused)
-  soundtrack.setPaused(paused)
+  syncMusicPause()
   playback.innerHTML = `<span>${icon(paused ? 'play' : 'pause')}</span><span>${paused ? 'Resume simulation' : 'Pause simulation'}</span>`
   playback.title = paused ? 'Resume simulation (Space)' : 'Pause simulation (Space)'
   if (simulator) setStatus(paused ? 'paused' : 'live', paused ? 'Simulation paused' : 'Simulation live')

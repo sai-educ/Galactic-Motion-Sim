@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { formatCountdown } from '../src/timeline'
-import { chapterAt, chapters, skipTarget, stops, TOUR_DURATION, tourPosition } from '../src/tour'
+import { chapterAt, chapters, isMusicHeld, isTourHeld, skipTarget, stops, TOUR_DURATION, tourPosition } from '../src/tour'
 
 const stopTime = (number: number) => chapters[stops[number]].time
 
@@ -90,5 +90,28 @@ describe('formatCountdown', () => {
     expect(formatCountdown(75.1)).toBe('1:16')
     expect(formatCountdown(0)).toBe('0:00')
     expect(formatCountdown(-3)).toBe('0:00')
+  })
+})
+
+describe('isTourHeld and isMusicHeld', () => {
+  test('a pause holds the tour, except with reduced motion, where the scene starts paused', () => {
+    expect(isTourHeld(true, false)).toBe(true)
+    expect(isTourHeld(true, true)).toBe(false)
+    expect(isTourHeld(false, false)).toBe(false)
+  })
+
+  test('the music rests while paused outside a tour', () => {
+    expect(isMusicHeld(true, false, false)).toBe(true)
+    expect(isMusicHeld(true, false, true)).toBe(true)
+    expect(isMusicHeld(false, false, true)).toBe(false)
+  })
+
+  test('the music plays on through a tour that keeps running while paused under reduced motion', () => {
+    expect(isMusicHeld(true, true, true)).toBe(false)
+  })
+
+  test('the music rests with a tour that a pause holds', () => {
+    expect(isMusicHeld(true, true, false)).toBe(true)
+    expect(isMusicHeld(false, true, false)).toBe(false)
   })
 })

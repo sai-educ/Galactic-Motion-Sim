@@ -76,7 +76,7 @@ Open [http://localhost:5173](http://localhost:5173), or follow the address Vite 
 - **Galaxy overview** or **G** returns to the oblique view. **North view** or **N** looks down onto the disk from galactic north, where clockwise rotation is apparent.
 - **Labels** or **L** toggles projected names for systems, bodies, the galactic map, and the two neighboring galaxies. Separate arm and neighbor-galaxy label switches appear in **Settings**. Labels move aside or disappear when they would overlap each other or the interface panels.
 - **Guided tour** or **T** opens on the Galaxy overview and, five seconds later, starts zooming into the stops one after the other: each featured system with its swell and theme, then Arcturus. It stays about 30 seconds at each while the cinematic camera moves around it, and zooms back out to the Galaxy, with its music easing out, before the next. Each stop has a short narration. The tour panel shows the elapsed and total time, which stop you are on, and a countdown to the next one, with tick marks for the stops along its progress bar. The arrow buttons, or **←** and **→**, jump to the previous or next stop, and **×** ends the tour. The tour runs for 3 minutes 21 seconds, then offers a replay. You can drag and zoom the camera during the tour without ending it. Choosing a system manually, Free roam, or Reset returns the camera to free roam.
-- **Pause simulation** or **Space** eases the simulation clock to a stop and fades the music out, while leaving the camera available. Resuming eases the clock back up to speed and fades the music back in. Keyboard shortcuts yield to text fields, menus, and the About dialog. If reduced motion is enabled at startup, playback starts paused and camera transitions snap to their destinations.
+- **Pause simulation** or **Space** eases the simulation clock to a stop and fades the music out, while leaving the camera available. Resuming eases the clock back up to speed and fades the music back in. Keyboard shortcuts yield to text fields, menus, and the About dialog. If reduced motion is enabled at startup, playback starts paused and camera transitions snap to their destinations. The guided tour still steps through its stops then, and its music plays even though the scene stays paused.
 - **Reset simulation** rewinds the clock to today and returns to the overview framing, and the simulation keeps running. The time scale, trail length, and display settings stay as you set them. After clicking a control, **Space** still pauses and resumes; a control reached with the keyboard keeps its own Space action.
 
 ### Simulation controls
@@ -247,7 +247,7 @@ The simulation camera uses a perspective projection and damped orbit controls. D
 | 157–187 seconds | Arcturus |
 | 187–201 seconds | Return to the overview |
 
-The chapter times are laid end to end from each leg’s length in [`src/tour.ts`](src/tour.ts). The tour runs on camera time. Changing simulation speed scales the orbits and trail clock while the tour keeps its camera pacing. Pausing the simulation holds the tour and its countdown.
+The chapter times are laid end to end from each leg’s length in [`src/tour.ts`](src/tour.ts). The tour runs on camera time. Changing simulation speed scales the orbits and trail clock while the tour keeps its camera pacing. Pausing the simulation holds the tour and its countdown, and eases the music out. With reduced motion the tour runs through a pause, and so does its music.
 
 ### Labels and render quality
 
